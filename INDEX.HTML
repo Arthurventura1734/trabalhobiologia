@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Jogo da Memória - Doenças Virais</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f8ff;
+      text-align: center;
+    }
+    h1 {
+      color: #333;
+    }
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 150px);
+      grid-gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .card {
+      width: 150px;
+      height: 100px;
+      background: #4caf50;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: transform 0.3s;
+    }
+    .card.flipped {
+      background: #fff;
+      color: #333;
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body>
+  <h1>Jogo da Memória: Doenças Virais</h1>
+  <div class="game-board" id="gameBoard"></div>
+
+  <script>
+    const cardsData = [
+      "Gripe (Influenza)", "Sintomas: febre, tosse, dor de garganta",
+      "Transmissão: gotículas respiratórias", "HIV/AIDS",
+      "Sintomas: imunidade baixa, infecções oportunistas", "Transmissão: sangue, relações sexuais, mãe para filho",
+      "Hepatite B", "Sintomas: icterícia, fadiga, dor abdominal",
+      "Transmissão: contato com sangue e fluidos corporais", "COVID-19 (SARS-CoV-2)",
+      "Sintomas: febre, tosse seca, perda de olfato/paladar", "Transmissão: gotículas, contato com superfícies contaminadas",
+      "Dengue", "Sintomas: febre alta, dores musculares, manchas vermelhas na pele",
+      "Transmissão: picada do mosquito Aedes aegypti", "Sarampo",
+      "Sintomas: manchas vermelhas na pele, febre, tosse", "Transmissão: secreções respiratórias altamente contagiosas"
+    ];
+
+    // Seleciona 16 cartas (8 pares)
+    const selectedCards = cardsData.slice(0, 16);
+    const shuffledCards = selectedCards.sort(() => Math.random() - 0.5);
+
+    const gameBoard = document.getElementById("gameBoard");
+
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+
+    shuffledCards.forEach(text => {
+      const card = document.createElement("div");
+      card.classList.add("card");
+      card.dataset.value = text;
+      card.innerText = "Clique";
+      card.addEventListener("click", flipCard);
+      gameBoard.appendChild(card);
+    });
+
+    function flipCard() {
+      if (lockBoard) return;
+      if (this === firstCard) return;
+
+      this.classList.add("flipped");
+      this.innerText = this.dataset.value;
+
+      if (!firstCard) {
+        firstCard = this;
+        return;
+      }
+
+      secondCard = this;
+      checkMatch();
+    }
+
+    function checkMatch() {
+      const isMatch = pairMatch(firstCard.dataset.value, secondCard.dataset.value);
+
+      if (isMatch) {
+        resetBoard();
+      } else {
+        lockBoard = true;
+        setTimeout(() => {
+          firstCard.classList.remove("flipped");
+          secondCard.classList.remove("flipped");
+          firstCard.innerText = "Clique";
+          secondCard.innerText = "Clique";
+          resetBoard();
+        }, 1000);
+      }
+    }
+
+    function pairMatch(val1, val2) {
+      const pairs = [
+        ["Gripe (Influenza)", "Sintomas: febre, tosse, dor de garganta"],
+        ["Gripe (Influenza)", "Transmissão: gotículas respiratórias"],
+        ["HIV/AIDS", "Sintomas: imunidade baixa, infecções oportunistas"],
+        ["HIV/AIDS", "Transmissão: sangue, relações sexuais, mãe para filho"],
+        ["Hepatite B", "Sintomas: icterícia, fadiga, dor abdominal"],
+        ["Hepatite B", "Transmissão: contato com sangue e fluidos corporais"],
+        ["COVID-19 (SARS-CoV-2)", "Sintomas: febre, tosse seca, perda de olfato/paladar"],
+        ["COVID-19 (SARS-CoV-2)", "Transmissão: gotículas, contato com superfícies contaminadas"]
+      ];
+      return pairs.some(pair => pair.includes(val1) && pair.includes(val2));
+    }
+
+    function resetBoard() {
+      [firstCard, secondCard] = [null, null];
+      lockBoard = false;
+    }
+  </script>
+</body>
+</html>
